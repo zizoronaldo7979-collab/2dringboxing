@@ -160,4 +160,1117 @@
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
   }
   button.secondary:hover {
-    background: #47
+    background: #475569;
+  }
+  #pause-btn-hud {
+    position: absolute;
+    top: 11%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #475569;
+    color: #e2e8f0;
+    padding: 4px 12px;
+    font-size: 0.72rem;
+    border-radius: 6px;
+    box-shadow: none;
+    z-index: 5;
+  }
+  #pause-btn-hud:hover {
+    background: #1e293b;
+  }
+
+  /* Full-Screen Result Overlay */
+  #result-overlay {
+    background: #0a0e17;
+    backdrop-filter: none;
+    justify-content: flex-end;
+    padding-bottom: 20px;
+  }
+  .result-photo-full {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  .result-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(10, 14, 23, 0.45) 0%,
+      rgba(10, 14, 23, 0.15) 45%,
+      rgba(10, 14, 23, 0.88) 82%,
+      rgba(10, 14, 23, 0.96) 100%
+    );
+    z-index: 1;
+  }
+  .result-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  #result-overlay .creator-badge {
+    position: absolute;
+    top: 12px;
+    z-index: 2;
+  }
+  #result-title {
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95);
+    margin-bottom: 4px;
+  }
+  .aj-quote {
+    font-size: clamp(1.05rem, 2.6vw, 1.55rem);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+  }
+  #result-subtitle {
+    color: #e2e8f0;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    margin-bottom: 8px;
+  }
+  #result-overlay .rules-box {
+    background: rgba(15, 23, 42, 0.85);
+    margin-bottom: 10px;
+  }
+
+  /* Mobile Touch Controls */
+  #mobile-controls {
+    display: none;
+    position: fixed;
+    bottom: 14px;
+    left: 0;
+    width: 100%;
+    padding: 0 18px;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 9999;
+    box-sizing: border-box;
+  }
+
+  @media (pointer: coarse), (max-width: 900px) {
+    #mobile-controls {
+      display: flex;
+    }
+  }
+
+  .control-group {
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+    align-items: flex-end;
+  }
+
+  .touch-btn {
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    touch-action: manipulation;
+    backdrop-filter: blur(4px);
+  }
+
+  .touch-btn:active,
+  .touch-btn.pressed {
+    background: rgba(56, 189, 248, 0.5);
+    border-color: #38bdf8;
+    transform: scale(0.93);
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 58px);
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <canvas id="ringCanvas" width="960" height="540"></canvas>
+  <button id="pause-btn-hud" class="hidden" onclick="togglePause()">PAUSE (P / ESC)</button>
+
+  <!-- HOW TO MOVE / START OVERLAY -->
+  <div id="controls-overlay" class="overlay">
+    <div class="creator-badge">Created by Samy Bouziane (The GOAT)</div>
+    <h1>How To Move & Fight</h1>
+    <p class="subtitle">Master your footwork, guard, and counter-punches before stepping into the ring.</p>
+
+    <div class="controls-grid">
+      <div class="control-item">
+        <span>Move Forward / Backward</span>
+        <span><span class="key-badge">A</span> / <span class="key-badge">D</span> or <span class="key-badge">←</span> / <span class="key-badge">→</span></span>
+      </div>
+      <div class="control-item">
+        <span>Duck (Dodge Face Punches)</span>
+        <span><span class="key-badge">S</span> or <span class="key-badge">↓</span></span>
+      </div>
+      <div class="control-item">
+        <span>Guard Face (Lift Hands)</span>
+        <span><span class="key-badge">W</span> or <span class="key-badge">↑</span></span>
+      </div>
+      <div class="control-item">
+        <span>Guard Body (Tuck Elbows)</span>
+        <span><span class="key-badge">SHIFT</span> or <span class="key-badge">C</span></span>
+      </div>
+      <div class="control-item">
+        <span>Punch Face (High Shot)</span>
+        <span><span class="key-badge">J</span> or <span class="key-badge">Z</span></span>
+      </div>
+      <div class="control-item">
+        <span>Punch Body (Low Shot)</span>
+        <span><span class="key-badge">K</span> or <span class="key-badge">X</span></span>
+      </div>
+      <div class="control-item">
+        <span>Pause Menu</span>
+        <span><span class="key-badge">P</span> or <span class="key-badge">ESC</span></span>
+      </div>
+      <div class="control-item">
+        <span>Quick Start</span>
+        <span><span class="key-badge">ENTER</span> or <span class="key-badge">SPACE</span></span>
+      </div>
+    </div>
+
+    <div class="rules-box">
+      <strong>MATCH RULES:</strong> Every match is <strong>2 Rounds</strong>. If tied <strong>1–1</strong>, a decisive <strong>3rd Round</strong> begins! Every opponent you defeat brings a stronger, faster challenger into the ring.
+    </div>
+
+    <div class="btn-group">
+      <button id="controls-action-btn" onclick="dismissControls()">START FIGHT</button>
+    </div>
+  </div>
+
+  <!-- PAUSE MENU OVERLAY -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="creator-badge">Created by Samy Bouziane (The GOAT)</div>
+    <h1>Game Paused</h1>
+    <p class="subtitle" id="pause-stats">Match 1 — Round 1</p>
+    <div class="btn-group">
+      <button onclick="togglePause()">Resume Fight</button>
+      <button class="secondary" onclick="openControlsFromPause()">See How to Move</button>
+      <button class="secondary" onclick="restartCurrentMatch()">Restart Match</button>
+    </div>
+  </div>
+
+  <!-- MATCH RESULT OVERLAY (FULL-SCREEN PHOTO) -->
+  <div id="result-overlay" class="overlay hidden">
+    <img id="result-aj-photo" alt="Applejack Reaction" class="result-photo-full">
+    <div class="result-vignette"></div>
+    <div class="creator-badge">Created by Samy Bouziane (The GOAT)</div>
+    <div class="result-content">
+      <h1 id="result-title">VICTORY!</h1>
+      <div id="result-aj-message" class="aj-quote">Good boy, mommy is proud of you</div>
+      <p class="subtitle" id="result-subtitle">You defeated NPC Level 1 (2–0)</p>
+      <div class="rules-box" id="next-npc-info">
+        Next Opponent: Level 2 Fighter — Faster footwork, sharper combos, and +15% power!
+      </div>
+      <div class="btn-group">
+        <button id="result-next-btn" onclick="handleResultAction()">Fight Next Opponent</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Touch Controls -->
+<div id="mobile-controls">
+  <!-- Movement & Duck (Left Side) -->
+  <div class="control-group">
+    <button class="touch-btn" data-code="ArrowLeft">◀</button>
+    <button class="touch-btn" data-code="ArrowDown">DUCK<br>▼</button>
+    <button class="touch-btn" data-code="ArrowRight">▶</button>
+  </div>
+
+  <!-- Punches & Guard (Right Side) -->
+  <div class="control-group action-grid">
+    <button class="touch-btn" data-code="KeyZ" style="background: rgba(239, 68, 68, 0.35);">HIGH<br>PUNCH</button>
+    <button class="touch-btn" data-code="KeyX" style="background: rgba(249, 115, 22, 0.35);">BODY<br>PUNCH</button>
+    <button class="touch-btn" data-code="ArrowUp" style="background: rgba(56, 189, 248, 0.3);">GUARD<br>FACE</button>
+    <button class="touch-btn" data-code="KeyC" style="background: rgba(56, 189, 248, 0.3);">GUARD<br>BODY</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('ringCanvas');
+const ctx = canvas.getContext('2d');
+
+// --- Image paths matching GitHub root directory ---
+const winAJPhotoSrc = "win.png";
+const lossAJPhotoSrc = "loss.png";
+
+// --- WEB AUDIO SYNTHESIZER ---
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function playSound(type) {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+
+  if (type === 'punch') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  } else if (type === 'block') {
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(90, now + 0.08);
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  } else if (type === 'whiff') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.09);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  } else if (type === 'bell') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(865, now + 0.9);
+    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+    osc.start(now);
+    osc.stop(now + 0.95);
+  }
+}
+
+// --- GAME STATE ---
+const RING_LEFT = 120;
+const RING_RIGHT = 840;
+const FLOOR_Y = 445;
+
+let gameState = 'CONTROLS_INITIAL';
+let openedControlsFromPause = false;
+
+let matchLevel = 1;
+let roundNumber = 1;
+let playerRoundsWon = 0;
+let npcRoundsWon = 0;
+let roundTimer = 60;
+let lastTimestamp = 0;
+let bannerTimer = 0;
+let bannerText = '';
+let screenShake = 0;
+let sparks = [];
+let floatingTexts = [];
+
+const keys = {};
+
+// --- Bind Touch Controls directly to keys object ---
+document.querySelectorAll('.touch-btn').forEach(btn => {
+  const code = btn.getAttribute('data-code');
+
+  const pressBtn = (e) => {
+    e.preventDefault();
+    keys[code] = true;
+    btn.classList.add('pressed');
+    if (gameState === 'CONTROLS_INITIAL') {
+      dismissControls();
+    }
+  };
+
+  const releaseBtn = (e) => {
+    e.preventDefault();
+    keys[code] = false;
+    btn.classList.remove('pressed');
+  };
+
+  btn.addEventListener('touchstart', pressBtn, { passive: false });
+  btn.addEventListener('touchend', releaseBtn, { passive: false });
+  btn.addEventListener('touchcancel', releaseBtn, { passive: false });
+  btn.addEventListener('mousedown', pressBtn);
+  btn.addEventListener('mouseup', releaseBtn);
+  btn.addEventListener('mouseleave', releaseBtn);
+});
+
+// --- FIGHTER FACTORY ---
+function createFighter(isPlayer, level = 1) {
+  const scale = 1 + (level - 1) * 0.14;
+  return {
+    isPlayer,
+    x: isPlayer ? 310 : 650,
+    vx: 0,
+    facing: isPlayer ? 1 : -1,
+    maxHp: isPlayer ? 100 : Math.round(100 + (level - 1) * 18),
+    hp: isPlayer ? 100 : Math.round(100 + (level - 1) * 18),
+    speed: isPlayer ? 245 : Math.min(390, 175 + (level - 1) * 24),
+    damageMult: isPlayer ? 1 : scale,
+    pose: 'idle',
+    poseTimer: 0,
+    punchHitRegistered: false,
+    cooldown: 0,
+    aiTimer: 0.4,
+    aiIntent: 'neutral',
+    reactionChance: Math.min(0.85, 0.28 + (level - 1) * 0.11),
+    aggression: Math.min(0.88, 0.35 + (level - 1) * 0.09),
+    skinColor: isPlayer ? '#f1c27d' : '#c68642',
+    colorMain: isPlayer ? '#2563eb' : getNpcColor(level),
+    colorGlove: isPlayer ? '#ef4444' : '#10b981'
+  };
+}
+
+function getNpcColor(level) {
+  const palette = ['#ef4444', '#a855f7', '#0ea5e9', '#eab308', '#ec4899', '#14b8a6'];
+  return palette[(level - 1) % palette.length];
+}
+
+let player = createFighter(true, 1);
+let npc = createFighter(false, 1);
+
+// --- INPUT HANDLING ---
+window.addEventListener('keydown', (e) => {
+  const code = e.code;
+  keys[code] = true;
+
+  if (gameState === 'CONTROLS_INITIAL') {
+    if (['Enter', 'Space', 'KeyJ', 'KeyK', 'KeyZ', 'KeyX', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
+      e.preventDefault();
+      dismissControls();
+    }
+    return;
+  }
+
+  if (code === 'KeyP' || code === 'Escape') {
+    if (gameState === 'FIGHTING' || gameState === 'PAUSED') {
+      e.preventDefault();
+      togglePause();
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+// --- OVERLAY NAVIGATION ---
+function dismissControls() {
+  document.getElementById('controls-overlay').classList.add('hidden');
+  if (openedControlsFromPause) {
+    openedControlsFromPause = false;
+    document.getElementById('pause-overlay').classList.remove('hidden');
+    gameState = 'PAUSED';
+  } else {
+    document.getElementById('pause-btn-hud').classList.remove('hidden');
+    startNewMatch(1);
+  }
+}
+
+function togglePause() {
+  if (gameState === 'FIGHTING') {
+    gameState = 'PAUSED';
+    document.getElementById('pause-stats').textContent =
+      `Match ${matchLevel} (NPC Lv.${matchLevel}) — Round ${roundNumber} | Score: You ${playerRoundsWon} - ${npcRoundsWon} NPC`;
+    document.getElementById('pause-overlay').classList.remove('hidden');
+  } else if (gameState === 'PAUSED') {
+    document.getElementById('pause-overlay').classList.add('hidden');
+    gameState = 'FIGHTING';
+    lastTimestamp = performance.now();
+  }
+}
+
+function openControlsFromPause() {
+  openedControlsFromPause = true;
+  document.getElementById('pause-overlay').classList.add('hidden');
+  document.getElementById('controls-action-btn').textContent = 'BACK TO PAUSE MENU';
+  document.getElementById('controls-overlay').classList.remove('hidden');
+}
+
+function restartCurrentMatch() {
+  document.getElementById('pause-overlay').classList.add('hidden');
+  startNewMatch(matchLevel);
+}
+
+// --- MATCH & ROUND MANAGEMENT ---
+function startNewMatch(level) {
+  matchLevel = level;
+  roundNumber = 1;
+  playerRoundsWon = 0;
+  npcRoundsWon = 0;
+  startRound(1);
+}
+
+function startRound(rNum) {
+  roundNumber = rNum;
+  roundTimer = 60;
+  player = createFighter(true, matchLevel);
+  npc = createFighter(false, matchLevel);
+  sparks = [];
+  floatingTexts = [];
+
+  bannerText = rNum === 3 ? 'FINAL ROUND 3 — TIEBREAKER!' : `ROUND ${rNum}`;
+  bannerTimer = 1.6;
+  gameState = 'ROUND_BANNER';
+  playSound('bell');
+}
+
+function concludeRound(winner) {
+  if (winner === 'player') {
+    playerRoundsWon++;
+    bannerText = 'YOU WIN THE ROUND!';
+  } else {
+    npcRoundsWon++;
+    bannerText = 'NPC WINS THE ROUND!';
+  }
+  playSound('bell');
+
+  if (playerRoundsWon === 2 || npcRoundsWon === 2) {
+    setTimeout(() => showMatchResult(playerRoundsWon === 2), 1100);
+    bannerTimer = 1.1;
+    gameState = 'ROUND_BANNER';
+  } else if (roundNumber === 2 && playerRoundsWon === 1 && npcRoundsWon === 1) {
+    bannerText = 'TIED 1–1! GOING TO ROUND 3!';
+    bannerTimer = 1.8;
+    gameState = 'ROUND_BANNER';
+    setTimeout(() => startRound(3), 1800);
+  } else {
+    bannerTimer = 1.6;
+    gameState = 'ROUND_BANNER';
+    setTimeout(() => startRound(roundNumber + 1), 1600);
+  }
+}
+
+let lastMatchWon = false;
+function showMatchResult(playerWon) {
+  lastMatchWon = playerWon;
+  gameState = 'MATCH_OVER';
+  const photoEl = document.getElementById('result-aj-photo');
+  const titleEl = document.getElementById('result-title');
+  const ajMsgEl = document.getElementById('result-aj-message');
+  const subEl = document.getElementById('result-subtitle');
+  const infoEl = document.getElementById('next-npc-info');
+  const btnEl = document.getElementById('result-next-btn');
+
+  if (playerWon) {
+    photoEl.src = winAJPhotoSrc;
+    titleEl.textContent = 'VICTORY!';
+    titleEl.style.color = '#4ade80';
+    ajMsgEl.textContent = 'Good boy, mommy is proud of you';
+    ajMsgEl.style.color = '#fde047';
+    subEl.textContent = `You defeated NPC Level ${matchLevel} (${playerRoundsWon}–${npcRoundsWon})`;
+    const nextLv = matchLevel + 1;
+    infoEl.innerHTML = `<strong>NEXT CHALLENGER — NPC LEVEL ${nextLv}:</strong><br>Higher HP (${100 + (nextLv - 1) * 18}), faster footwork, sharper blocks, and heavier punches!`;
+    btnEl.textContent = `Fight NPC Level ${nextLv}`;
+  } else {
+    photoEl.src = lossAJPhotoSrc;
+    titleEl.textContent = 'DEFEAT!';
+    titleEl.style.color = '#f87171';
+    ajMsgEl.textContent = 'Bad boy, play better next time';
+    ajMsgEl.style.color = '#fca5a5';
+    subEl.textContent = `NPC Level ${matchLevel} won the match (${npcRoundsWon}–${playerRoundsWon})`;
+    infoEl.innerHTML = `Keep your guard up! Use <strong>W / ↑</strong> against face shots, <strong>Shift / C</strong> against body shots, and <strong>S / ↓</strong> to duck and counter.`;
+    btnEl.textContent = `Rematch NPC Level ${matchLevel}`;
+  }
+
+  document.getElementById('result-overlay').classList.remove('hidden');
+}
+
+function handleResultAction() {
+  document.getElementById('result-overlay').classList.add('hidden');
+  if (lastMatchWon) {
+    startNewMatch(matchLevel + 1);
+  } else {
+    startNewMatch(matchLevel);
+  }
+}
+
+// --- COMBAT & MOVEMENT LOGIC ---
+function triggerPunch(fighter, targetType) {
+  if (fighter.cooldown > 0 || fighter.pose === 'hurt') return;
+  fighter.pose = targetType === 'face' ? 'punch_face' : 'punch_body';
+  fighter.poseTimer = 0.26;
+  fighter.cooldown = fighter.isPlayer ? 0.34 : Math.max(0.28, 0.52 - (matchLevel - 1) * 0.04);
+  fighter.punchHitRegistered = false;
+  playSound('whiff');
+}
+
+function updatePlayer(dt) {
+  if (player.cooldown > 0) player.cooldown -= dt;
+
+  if (player.poseTimer > 0) {
+    player.poseTimer -= dt;
+    if (player.poseTimer <= 0) {
+      player.pose = 'idle';
+    }
+  }
+
+  player.facing = npc.x >= player.x ? 1 : -1;
+
+  const isAttacking = player.pose === 'punch_face' || player.pose === 'punch_body';
+  const isHurt = player.pose === 'hurt';
+
+  player.vx = 0;
+  if (!isAttacking && !isHurt) {
+    if (keys['KeyA'] || keys['ArrowLeft']) player.vx = -player.speed;
+    if (keys['KeyD'] || keys['ArrowRight']) player.vx = player.speed;
+  }
+
+  if (!isAttacking && !isHurt) {
+    if (keys['KeyJ'] || keys['KeyZ']) {
+      triggerPunch(player, 'face');
+    } else if (keys['KeyK'] || keys['KeyX']) {
+      triggerPunch(player, 'body');
+    }
+  }
+
+  if (!isAttacking && !isHurt && player.poseTimer <= 0) {
+    if (keys['KeyS'] || keys['ArrowDown']) {
+      player.pose = 'duck';
+      player.vx *= 0.45;
+    } else if (keys['KeyW'] || keys['ArrowUp']) {
+      player.pose = 'guard_face';
+      player.vx *= 0.6;
+    } else if (keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyC']) {
+      player.pose = 'guard_body';
+      player.vx *= 0.6;
+    } else {
+      player.pose = 'idle';
+    }
+  }
+
+  player.x += player.vx * dt;
+}
+
+function updateNPC(dt) {
+  if (npc.cooldown > 0) npc.cooldown -= dt;
+  if (npc.poseTimer > 0) {
+    npc.poseTimer -= dt;
+    if (npc.poseTimer <= 0) {
+      npc.pose = 'idle';
+    }
+  }
+
+  npc.facing = player.x >= npc.x ? 1 : -1;
+  const dist = Math.abs(player.x - npc.x);
+  const isAttacking = npc.pose === 'punch_face' || npc.pose === 'punch_body';
+  const isHurt = npc.pose === 'hurt';
+
+  if (isAttacking || isHurt) return;
+
+  if ((player.pose === 'punch_face' || player.pose === 'punch_body') && dist < 135 && npc.aiTimer <= 0.15) {
+    if (Math.random() < npc.reactionChance) {
+      if (player.pose === 'punch_face') {
+        npc.pose = Math.random() < 0.5 ? 'duck' : 'guard_face';
+      } else {
+        npc.pose = 'guard_body';
+      }
+      npc.poseTimer = 0.32;
+      npc.vx = 0;
+      return;
+    }
+  }
+
+  npc.aiTimer -= dt;
+  if (npc.aiTimer <= 0) {
+    npc.aiTimer = Math.max(0.16, 0.42 - (matchLevel - 1) * 0.04);
+
+    if (dist > 118) {
+      npc.aiIntent = 'advance';
+    } else if (dist < 78) {
+      npc.aiIntent = Math.random() < 0.5 ? 'retreat' : 'attack';
+    } else {
+      const roll = Math.random();
+      if (roll < npc.aggression) {
+        npc.aiIntent = 'attack';
+      } else if (roll < npc.aggression + 0.25) {
+        npc.aiIntent = 'guard';
+      } else {
+        npc.aiIntent = 'retreat';
+      }
+    }
+  }
+
+  npc.vx = 0;
+  if (npc.aiIntent === 'advance') {
+    npc.vx = npc.facing * npc.speed;
+    if (npc.poseTimer <= 0) npc.pose = 'idle';
+  } else if (npc.aiIntent === 'retreat') {
+    npc.vx = -npc.facing * (npc.speed * 0.85);
+    if (npc.poseTimer <= 0) npc.pose = 'idle';
+  } else if (npc.aiIntent === 'guard') {
+    if (npc.poseTimer <= 0) {
+      npc.pose = Math.random() < 0.5 ? 'guard_face' : 'guard_body';
+      npc.poseTimer = 0.35;
+    }
+  } else if (npc.aiIntent === 'attack') {
+    if (dist <= 122) {
+      let target = Math.random() < 0.55 ? 'face' : 'body';
+      if (player.pose === 'guard_face' || player.pose === 'duck') target = 'body';
+      if (player.pose === 'guard_body') target = 'face';
+      triggerPunch(npc, target);
+      npc.aiIntent = 'neutral';
+    } else {
+      npc.vx = npc.facing * npc.speed;
+    }
+  }
+
+  npc.x += npc.vx * dt;
+}
+
+function resolveSpacing() {
+  player.x = Math.max(RING_LEFT + 35, Math.min(RING_RIGHT - 35, player.x));
+  npc.x = Math.max(RING_LEFT + 35, Math.min(RING_RIGHT - 35, npc.x));
+
+  const minSep = 74;
+  const diff = npc.x - player.x;
+  if (Math.abs(diff) < minSep) {
+    const overlap = (minSep - Math.abs(diff)) / 2;
+    const dir = diff >= 0 ? 1 : -1;
+    player.x -= dir * overlap;
+    npc.x += dir * overlap;
+  }
+}
+
+function checkHits(attacker, defender) {
+  if (attacker.punchHitRegistered) return;
+  if (attacker.pose !== 'punch_face' && attacker.pose !== 'punch_body') return;
+  if (attacker.poseTimer > 0.21 || attacker.poseTimer < 0.08) return;
+
+  const dist = Math.abs(attacker.x - defender.x);
+  if (dist > 124) return;
+
+  attacker.punchHitRegistered = true;
+  const hitX = (attacker.x + defender.x) / 2 + attacker.facing * 12;
+  const isFaceShot = attacker.pose === 'punch_face';
+  const hitY = isFaceShot ? FLOOR_Y - 122 : FLOOR_Y - 78;
+
+  if (isFaceShot && defender.pose === 'duck') {
+    spawnFloatingText(defender.x, FLOOR_Y - 135, 'DODGED!', '#38bdf8');
+    return;
+  }
+
+  if (isFaceShot && defender.pose === 'guard_face') {
+    const chip = Math.round(2 * attacker.damageMult);
+    defender.hp = Math.max(0, defender.hp - chip);
+    defender.x += attacker.facing * 10;
+    spawnSparks(hitX, hitY, '#94a3b8', 8);
+    spawnFloatingText(hitX, hitY - 18, 'BLOCKED!', '#cbd5e1');
+    playSound('block');
+    return;
+  }
+
+  if (!isFaceShot && defender.pose === 'guard_body') {
+    const chip = Math.round(2 * attacker.damageMult);
+    defender.hp = Math.max(0, defender.hp - chip);
+    defender.x += attacker.facing * 10;
+    spawnSparks(hitX, hitY, '#94a3b8', 8);
+    spawnFloatingText(hitX, hitY - 18, 'ELBOW BLOCK!', '#cbd5e1');
+    playSound('block');
+    return;
+  }
+
+  const baseDmg = isFaceShot ? 12 : 9;
+  const dmg = Math.round(baseDmg * attacker.damageMult);
+  defender.hp = Math.max(0, defender.hp - dmg);
+  defender.pose = 'hurt';
+  defender.poseTimer = 0.22;
+  defender.x += attacker.facing * 22;
+
+  screenShake = isFaceShot ? 8 : 5;
+  spawnSparks(hitX, hitY, isFaceShot ? '#facc15' : '#fb923c', 16);
+  spawnFloatingText(hitX, hitY - 22, `-${dmg}`, isFaceShot ? '#ef4444' : '#f97316');
+  playSound('punch');
+}
+
+// --- PARTICLES & FLOATING TEXT ---
+function spawnSparks(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const spd = 90 + Math.random() * 240;
+    sparks.push({
+      x, y,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - 40,
+      life: 0.25 + Math.random() * 0.18,
+      maxLife: 0.43,
+      color
+    });
+  }
+}
+
+function spawnFloatingText(x, y, text, color) {
+  floatingTexts.push({ x, y, text, color, life: 0.75 });
+}
+
+function updateEffects(dt) {
+  if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 35);
+
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.vy += 450 * dt;
+    s.life -= dt;
+    if (s.life <= 0) sparks.splice(i, 1);
+  }
+
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.y -= 45 * dt;
+    ft.life -= dt;
+    if (ft.life <= 0) floatingTexts.splice(i, 1);
+  }
+}
+
+// --- RENDERING ---
+function drawRing() {
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bgGrad.addColorStop(0, '#090d16');
+  bgGrad.addColorStop(0.65, '#131c2e');
+  bgGrad.addColorStop(1, '#0b0f19');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const spotLeft = ctx.createRadialGradient(290, 60, 10, 290, 260, 240);
+  spotLeft.addColorStop(0, 'rgba(56, 189, 248, 0.10)');
+  spotLeft.addColorStop(1, 'rgba(56, 189, 248, 0)');
+  ctx.fillStyle = spotLeft;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const spotRight = ctx.createRadialGradient(670, 60, 10, 670, 260, 240);
+  spotRight.addColorStop(0, 'rgba(239, 68, 68, 0.10)');
+  spotRight.addColorStop(1, 'rgba(239, 68, 68, 0)');
+  ctx.fillStyle = spotRight;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(RING_LEFT - 20, FLOOR_Y, (RING_RIGHT - RING_LEFT) + 40, 22);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(RING_LEFT - 20, FLOOR_Y + 22, (RING_RIGHT - RING_LEFT) + 40, 75);
+
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.9)';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('CREATED BY SAMY BOUZIANE (THE GOAT)', canvas.width / 2, FLOOR_Y + 46);
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(canvas.width / 2, FLOOR_Y);
+  ctx.lineTo(canvas.width / 2, FLOOR_Y + 22);
+  ctx.stroke();
+
+  ctx.fillStyle = '#2563eb';
+  ctx.fillRect(RING_LEFT - 14, FLOOR_Y - 145, 16, 145);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(RING_RIGHT - 2, FLOOR_Y - 145, 16, 145);
+
+  const ropeHeights = [FLOOR_Y - 45, FLOOR_Y - 88, FLOOR_Y - 130];
+  ropeHeights.forEach((ry, idx) => {
+    ctx.strokeStyle = idx === 1 ? '#f8fafc' : '#ef4444';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(RING_LEFT, ry);
+    ctx.lineTo(RING_RIGHT, ry);
+    ctx.stroke();
+  });
+}
+
+function drawBoxer(f) {
+  ctx.save();
+  ctx.translate(f.x, FLOOR_Y);
+  ctx.scale(f.facing, 1);
+
+  const isDucking = f.pose === 'duck';
+  const crouchOffset = isDucking ? 36 : 0;
+  const hurtTilt = f.pose === 'hurt' ? -0.22 : 0;
+  ctx.rotate(hurtTilt);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(0, 4, 34, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = f.skinColor;
+  ctx.lineWidth = 11;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-12, -55 + crouchOffset * 0.5);
+  ctx.lineTo(-22, -6);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(12, -55 + crouchOffset * 0.5);
+  ctx.lineTo(22, -6);
+  ctx.stroke();
+
+  ctx.fillStyle = f.colorMain;
+  ctx.fillRect(-30, -12, 16, 12);
+  ctx.fillRect(14, -12, 18, 12);
+
+  ctx.fillStyle = f.colorMain;
+  ctx.beginPath();
+  ctx.roundRect(-20, -78 + crouchOffset * 0.7, 40, 28, 6);
+  ctx.fill();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(-20, -78 + crouchOffset * 0.7, 40, 6);
+
+  const torsoTop = -124 + crouchOffset;
+  ctx.fillStyle = f.skinColor;
+  ctx.beginPath();
+  ctx.roundRect(-18, torsoTop, 36, 48 - crouchOffset * 0.3, 10);
+  ctx.fill();
+
+  const headY = torsoTop - 20;
+  ctx.fillStyle = f.skinColor;
+  ctx.beginPath();
+  ctx.arc(2, headY, 18, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = f.colorMain;
+  ctx.beginPath();
+  ctx.arc(0, headY - 2, 19, Math.PI * 0.72, Math.PI * 2.15);
+  ctx.fill();
+  ctx.fillRect(-16, headY - 4, 14, 15);
+
+  ctx.fillStyle = '#0f172a';
+  if (f.pose === 'hurt') {
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(7, headY - 6);
+    ctx.lineTo(13, headY);
+    ctx.moveTo(13, headY - 6);
+    ctx.lineTo(7, headY);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(11, headY - 3, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(7, headY - 8, 8, 2.5);
+  }
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(8, headY + 6, 8, 3);
+
+  ctx.strokeStyle = f.skinColor;
+  ctx.lineWidth = 10;
+
+  let leadHand = { x: 24, y: torsoTop + 8 };
+  let rearHand = { x: 10, y: torsoTop + 14 };
+
+  if (f.pose === 'guard_face') {
+    leadHand = { x: 22, y: headY - 2 };
+    rearHand = { x: 15, y: headY + 4 };
+  } else if (f.pose === 'guard_body') {
+    leadHand = { x: 20, y: torsoTop + 26 };
+    rearHand = { x: 12, y: torsoTop + 30 };
+  } else if (f.pose === 'punch_face') {
+    leadHand = { x: 76, y: headY - 2 };
+    rearHand = { x: 8, y: headY + 4 };
+  } else if (f.pose === 'punch_body') {
+    leadHand = { x: 74, y: torsoTop + 26 };
+    rearHand = { x: 10, y: headY + 2 };
+  } else if (f.pose === 'duck') {
+    leadHand = { x: 22, y: headY + 4 };
+    rearHand = { x: 12, y: headY + 8 };
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(-6, torsoTop + 10);
+  ctx.lineTo(rearHand.x - 6, rearHand.y + 12);
+  ctx.lineTo(rearHand.x, rearHand.y);
+  ctx.stroke();
+
+  ctx.fillStyle = f.colorGlove;
+  ctx.beginPath();
+  ctx.arc(rearHand.x, rearHand.y, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(8, torsoTop + 10);
+  ctx.lineTo(leadHand.x - 10, leadHand.y + 10);
+  ctx.lineTo(leadHand.x, leadHand.y);
+  ctx.stroke();
+
+  ctx.fillStyle = f.colorGlove;
+  ctx.beginPath();
+  ctx.arc(leadHand.x, leadHand.y, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#7f1d1d';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  if (f.pose === 'guard_face' || f.pose === 'guard_body') {
+    const shieldY = f.pose === 'guard_face' ? headY : torsoTop + 26;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(24, shieldY, 22, -Math.PI * 0.4, Math.PI * 0.4);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawHUD() {
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.fillRect(0, 0, canvas.width, 56);
+
+  const barW = 340;
+  const barH = 20;
+  const pBarX = 24;
+
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(pBarX, 18, barW, barH);
+  const pPct = Math.max(0, player.hp / player.maxHp);
+  ctx.fillStyle = pPct > 0.3 ? '#3b82f6' : '#ef4444';
+  ctx.fillRect(pBarX, 18, barW * pPct, barH);
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(pBarX, 18, barW, barH);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`YOU (${player.hp}/${player.maxHp})`, pBarX + 8, 32);
+
+  for (let i = 0; i < 2; i++) {
+    ctx.fillStyle = i < playerRoundsWon ? '#facc15' : '#334155';
+    ctx.beginPath();
+    ctx.arc(pBarX + barW + 16 + i * 18, 28, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const npcX = canvas.width - 24 - barW;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(npcX, 18, barW, barH);
+  const nPct = Math.max(0, npc.hp / npc.maxHp);
+  ctx.fillStyle = nPct > 0.3 ? '#ef4444' : '#f97316';
+  ctx.fillRect(npcX + barW * (1 - nPct), 18, barW * nPct, barH);
+  ctx.strokeStyle = '#475569';
+  ctx.strokeRect(npcX, 18, barW, barH);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.textAlign = 'right';
+  ctx.fillText(`NPC LV.${matchLevel} (${npc.hp}/${npc.maxHp})`, npcX + barW - 8, 32);
+
+  for (let i = 0; i < 2; i++) {
+    ctx.fillStyle = i < npcRoundsWon ? '#facc15' : '#334155';
+    ctx.beginPath();
+    ctx.arc(npcX - 16 - i * 18, 28, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`ROUND ${roundNumber}${roundNumber === 3 ? ' (TIEBREAKER)' : ''}`, canvas.width / 2, 18);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px monospace';
+  ctx.fillText(Math.ceil(roundTimer).toString().padStart(2, '0'), canvas.width / 2, 44);
+}
+
+function drawEffects() {
+  sparks.forEach((s) => {
+    ctx.fillStyle = s.color;
+    ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  floatingTexts.forEach((ft) => {
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ft.color;
+    ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+    ctx.fillText(ft.text, ft.x, ft.y);
+  });
+  ctx.globalAlpha = 1;
+
+  if (gameState === 'ROUND_BANNER') {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.fillRect(0, canvas.height / 2 - 46, canvas.width, 92);
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(bannerText, canvas.width / 2, canvas.height / 2 + 12);
+  }
+}
+
+// --- MAIN LOOP ---
+function gameLoop(timestamp) {
+  const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
+  lastTimestamp = timestamp;
+
+  if (gameState === 'ROUND_BANNER') {
+    bannerTimer -= dt;
+    updateEffects(dt);
+    if (bannerTimer <= 0 && (player.hp > 0 && npc.hp > 0 && roundTimer > 0)) {
+      gameState = 'FIGHTING';
+    }
+  } else if (gameState === 'FIGHTING') {
+    roundTimer -= dt;
+    updatePlayer(dt);
+    updateNPC(dt);
+    resolveSpacing();
+    checkHits(player, npc);
+    checkHits(npc, player);
+    updateEffects(dt);
+
+    if (npc.hp <= 0) {
+      concludeRound('player');
+    } else if (player.hp <= 0) {
+      concludeRound('npc');
+    } else if (roundTimer <= 0) {
+      roundTimer = 0;
+      concludeRound(player.hp >= npc.hp ? 'player' : 'npc');
+    }
+  }
+
+  ctx.save();
+  if (screenShake > 0) {
+    const sx = (Math.random() - 0.5) * screenShake;
+    const sy = (Math.random() - 0.5) * screenShake;
+    ctx.translate(sx, sy);
+  }
+
+  drawRing();
+  drawBoxer(npc);
+  drawBoxer(player);
+  drawHUD();
+  drawEffects();
+  ctx.restore();
+
+  requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
