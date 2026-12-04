@@ -235,7 +235,110 @@
   #result-overlay .rules-box {
     background: rgba(15, 23, 42, 0.85);
     margin-bottom: 12px;
+   <!-- أزرار التحكم باللمس للهاتف -->
+<style>
+  #mobile-controls {
+    display: none;
+    position: fixed;
+    bottom: 15px;
+    left: 0;
+    width: 100%;
+    padding: 0 20px;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 9999;
+    box-sizing: border-box;
   }
+
+  /* إظهار الأزرار فقط على شاشات اللمس أو الشاشات الصغيرة */
+  @media (pointer: coarse), (max-width: 900px) {
+    #mobile-controls {
+      display: flex;
+    }
+  }
+
+  .control-group {
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+    align-items: flex-end;
+  }
+
+  .touch-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    backdrop-filter: blur(4px);
+  }
+
+  .touch-btn:active {
+    background: rgba(255, 255, 255, 0.45);
+    transform: scale(0.95);
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 58px);
+    gap: 10px;
+  }
+</style>
+
+<div id="mobile-controls">
+  <!-- أزرار الحركة والانحناء (يسار الشاشة) -->
+  <div class="control-group">
+    <button class="touch-btn" data-key="ArrowLeft" data-code="ArrowLeft">◀</button>
+    <button class="touch-btn" data-key="ArrowDown" data-code="ArrowDown">▼</button>
+    <button class="touch-btn" data-key="ArrowRight" data-code="ArrowRight">▶</button>
+  </div>
+
+  <!-- أزرار اللكم والدفاع (يمين الشاشة) -->
+  <div class="control-group action-grid">
+    <button class="touch-btn" data-key="z" data-code="KeyZ">لكمة<br>عالية</button>
+    <button class="touch-btn" data-key="x" data-code="KeyX">لكمة<br>سفلية</button>
+    <button class="touch-btn" data-key="c" data-code="KeyC">دفاع<br>وجه</button>
+    <button class="touch-btn" data-key="Shift" data-code="ShiftLeft">دفاع<br>جسم</button>
+  </div>
+</div>
+
+<script>
+  // محاكاة ضغط أزرار لوحة المفاتيح عند لمس الأزرار على الشاشة
+  document.querySelectorAll('.touch-btn').forEach(btn => {
+    const key = btn.getAttribute('data-key');
+    const code = btn.getAttribute('data-code');
+
+    const triggerKey = (type) => {
+      const event = new KeyboardEvent(type, {
+        key: key,
+        code: code,
+        bubbles: true,
+        cancelable: true
+      });
+      window.dispatchEvent(event);
+      document.dispatchEvent(event);
+    };
+
+    btn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      triggerKey('keydown');
+    }, { passive: false });
+
+    btn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      triggerKey('keyup');
+    }, { passive: false });
+  });
+</script>}
 </style>
 </head>
 <body>
