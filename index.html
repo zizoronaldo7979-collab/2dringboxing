@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>2D Ring Boxing — Created by Samy Bouziane (The GOAT)</title>
 <style>
   * {
@@ -10,6 +10,7 @@
     margin: 0;
     padding: 0;
     user-select: none;
+    -webkit-user-select: none;
   }
   body {
     background: #0a0e17;
@@ -20,11 +21,14 @@
     align-items: center;
     min-height: 100vh;
     overflow: hidden;
+    touch-action: none;
   }
   #game-wrapper {
     position: relative;
-    width: 960px;
-    height: 540px;
+    width: 100vw;
+    max-width: 960px;
+    aspect-ratio: 16 / 9;
+    max-height: 100vh;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 2px #1e293b;
@@ -44,15 +48,16 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 18px 24px;
+    padding: 14px 20px;
     z-index: 10;
     text-align: center;
+    overflow-y: auto;
   }
   .hidden {
     display: none !important;
   }
   h1 {
-    font-size: 2.05rem;
+    font-size: clamp(1.3rem, 3.5vw, 2.05rem);
     letter-spacing: 2px;
     text-transform: uppercase;
     color: #f8fafc;
@@ -65,7 +70,7 @@
     border: 1px solid rgba(250, 204, 21, 0.6);
     color: #facc15;
     font-weight: 800;
-    font-size: 0.82rem;
+    font-size: clamp(0.68rem, 1.5vw, 0.82rem);
     letter-spacing: 1px;
     text-transform: uppercase;
     padding: 4px 14px;
@@ -75,27 +80,27 @@
   }
   .subtitle {
     color: #94a3b8;
-    font-size: 0.9rem;
-    margin-bottom: 12px;
+    font-size: clamp(0.78rem, 1.6vw, 0.9rem);
+    margin-bottom: 10px;
   }
   .controls-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px 22px;
+    gap: 6px 18px;
     background: rgba(30, 41, 59, 0.78);
     border: 1px solid #334155;
     border-radius: 10px;
-    padding: 13px 20px;
+    padding: 10px 16px;
     max-width: 720px;
     width: 100%;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     text-align: left;
   }
   .control-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.86rem;
+    font-size: clamp(0.72rem, 1.5vw, 0.86rem);
     border-bottom: 1px solid rgba(148, 163, 184, 0.12);
     padding-bottom: 4px;
   }
@@ -110,18 +115,18 @@
     color: #38bdf8;
     font-family: monospace;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 5px;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
   }
   .rules-box {
     background: rgba(239, 68, 68, 0.12);
     border: 1px solid rgba(239, 68, 68, 0.35);
     border-radius: 8px;
-    padding: 8px 16px;
-    font-size: 0.84rem;
+    padding: 7px 14px;
+    font-size: clamp(0.72rem, 1.5vw, 0.84rem);
     color: #fca5a5;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     max-width: 720px;
   }
   .btn-group {
@@ -134,8 +139,8 @@
     background: #ef4444;
     color: #fff;
     border: none;
-    padding: 12px 32px;
-    font-size: 1rem;
+    padding: 10px 26px;
+    font-size: clamp(0.85rem, 1.8vw, 1rem);
     font-weight: 700;
     letter-spacing: 0.5px;
     border-radius: 8px;
@@ -159,14 +164,14 @@
   }
   #pause-btn-hud {
     position: absolute;
-    top: 62px;
+    top: 11%;
     left: 50%;
     transform: translateX(-50%);
     background: rgba(15, 23, 42, 0.85);
     border: 1px solid #475569;
     color: #e2e8f0;
-    padding: 5px 14px;
-    font-size: 0.78rem;
+    padding: 4px 12px;
+    font-size: 0.72rem;
     border-radius: 6px;
     box-shadow: none;
     z-index: 5;
@@ -180,7 +185,7 @@
     background: #0a0e17;
     backdrop-filter: none;
     justify-content: flex-end;
-    padding-bottom: 24px;
+    padding-bottom: 20px;
   }
   .result-photo-full {
     position: absolute;
@@ -212,16 +217,16 @@
   }
   #result-overlay .creator-badge {
     position: absolute;
-    top: 16px;
+    top: 12px;
     z-index: 2;
   }
   #result-title {
-    font-size: 2.3rem;
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
     text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95);
     margin-bottom: 4px;
   }
   .aj-quote {
-    font-size: 1.55rem;
+    font-size: clamp(1.05rem, 2.6vw, 1.55rem);
     font-weight: 800;
     letter-spacing: 0.5px;
     margin-bottom: 6px;
@@ -230,27 +235,27 @@
   #result-subtitle {
     color: #e2e8f0;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   #result-overlay .rules-box {
     background: rgba(15, 23, 42, 0.85);
-    margin-bottom: 12px;
-   <!-- أزرار التحكم باللمس للهاتف -->
-<style>
+    margin-bottom: 10px;
+  }
+
+  /* أزرار التحكم باللمس للهاتف */
   #mobile-controls {
     display: none;
     position: fixed;
-    bottom: 15px;
+    bottom: 14px;
     left: 0;
     width: 100%;
-    padding: 0 20px;
+    padding: 0 18px;
     justify-content: space-between;
     pointer-events: none;
     z-index: 9999;
     box-sizing: border-box;
   }
 
-  /* إظهار الأزرار فقط على شاشات اللمس أو الشاشات الصغيرة */
   @media (pointer: coarse), (max-width: 900px) {
     #mobile-controls {
       display: flex;
@@ -265,80 +270,37 @@
   }
 
   .touch-btn {
-    width: 58px;
-    height: 58px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.18);
     border: 2px solid rgba(255, 255, 255, 0.45);
     color: white;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: bold;
+    line-height: 1.15;
     display: flex;
     align-items: center;
     justify-content: center;
-    user-select: none;
-    -webkit-user-select: none;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     touch-action: manipulation;
     backdrop-filter: blur(4px);
   }
 
-  .touch-btn:active {
-    background: rgba(255, 255, 255, 0.45);
-    transform: scale(0.95);
+  .touch-btn:active,
+  .touch-btn.pressed {
+    background: rgba(56, 189, 248, 0.5);
+    border-color: #38bdf8;
+    transform: scale(0.93);
   }
 
   .action-grid {
     display: grid;
-    grid-template-columns: repeat(2, 58px);
+    grid-template-columns: repeat(2, 56px);
     gap: 10px;
   }
-</style>
-
-<div id="mobile-controls">
-  <!-- أزرار الحركة والانحناء (يسار الشاشة) -->
-  <div class="control-group">
-    <button class="touch-btn" data-key="ArrowLeft" data-code="ArrowLeft">◀</button>
-    <button class="touch-btn" data-key="ArrowDown" data-code="ArrowDown">▼</button>
-    <button class="touch-btn" data-key="ArrowRight" data-code="ArrowRight">▶</button>
-  </div>
-
-  <!-- أزرار اللكم والدفاع (يمين الشاشة) -->
-  <div class="control-group action-grid">
-    <button class="touch-btn" data-key="z" data-code="KeyZ">لكمة<br>عالية</button>
-    <button class="touch-btn" data-key="x" data-code="KeyX">لكمة<br>سفلية</button>
-    <button class="touch-btn" data-key="c" data-code="KeyC">دفاع<br>وجه</button>
-    <button class="touch-btn" data-key="Shift" data-code="ShiftLeft">دفاع<br>جسم</button>
-  </div>
-</div>
-
-<script>
-  // محاكاة ضغط أزرار لوحة المفاتيح عند لمس الأزرار على الشاشة
-  document.querySelectorAll('.touch-btn').forEach(btn => {
-    const key = btn.getAttribute('data-key');
-    const code = btn.getAttribute('data-code');
-
-    const triggerKey = (type) => {
-      const event = new KeyboardEvent(type, {
-        key: key,
-        code: code,
-        bubbles: true,
-        cancelable: true
-      });
-      window.dispatchEvent(event);
-      document.dispatchEvent(event);
-    };
-
-    btn.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      triggerKey('keydown');
-    }, { passive: false });
-
-    btn.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      triggerKey('keyup');
-    }, { passive: false });
-  });
-</script>}
 </style>
 </head>
 <body>
@@ -428,6 +390,24 @@
   </div>
 </div>
 
+<!-- أزرار التحكم باللمس للهاتف -->
+<div id="mobile-controls">
+  <!-- أزرار الحركة والانحناء (يسار الشاشة) -->
+  <div class="control-group">
+    <button class="touch-btn" data-code="ArrowLeft">◀</button>
+    <button class="touch-btn" data-code="ArrowDown">انحناء<br>▼</button>
+    <button class="touch-btn" data-code="ArrowRight">▶</button>
+  </div>
+
+  <!-- أزرار اللكم والدفاع (يمين الشاشة) -->
+  <div class="control-group action-grid">
+    <button class="touch-btn" data-code="KeyZ" style="background: rgba(239, 68, 68, 0.35);">لكمة<br>وجه</button>
+    <button class="touch-btn" data-code="KeyX" style="background: rgba(249, 115, 22, 0.35);">لكمة<br>جسم</button>
+    <button class="touch-btn" data-code="ArrowUp" style="background: rgba(56, 189, 248, 0.3);">دفاع<br>وجه</button>
+    <button class="touch-btn" data-code="KeyC" style="background: rgba(56, 189, 248, 0.3);">دفاع<br>جسم</button>
+  </div>
+</div>
+
 <script>
 const canvas = document.getElementById('ringCanvas');
 const ctx = canvas.getContext('2d');
@@ -506,6 +486,33 @@ let sparks = [];
 let floatingTexts = [];
 
 const keys = {};
+
+// --- ربط أزرار اللمس مباشرة بمصفوفة المفاتيح ---
+document.querySelectorAll('.touch-btn').forEach(btn => {
+  const code = btn.getAttribute('data-code');
+
+  const pressBtn = (e) => {
+    e.preventDefault();
+    keys[code] = true;
+    btn.classList.add('pressed');
+    if (gameState === 'CONTROLS_INITIAL') {
+      dismissControls();
+    }
+  };
+
+  const releaseBtn = (e) => {
+    e.preventDefault();
+    keys[code] = false;
+    btn.classList.remove('pressed');
+  };
+
+  btn.addEventListener('touchstart', pressBtn, { passive: false });
+  btn.addEventListener('touchend', releaseBtn, { passive: false });
+  btn.addEventListener('touchcancel', releaseBtn, { passive: false });
+  btn.addEventListener('mousedown', pressBtn);
+  btn.addEventListener('mouseup', releaseBtn);
+  btn.addEventListener('mouseleave', releaseBtn);
+});
 
 // --- FIGHTER FACTORY ---
 function createFighter(isPlayer, level = 1) {
@@ -1068,201 +1075,4 @@ function drawBoxer(f) {
   ctx.fillRect(8, headY + 6, 8, 3);
 
   ctx.strokeStyle = f.skinColor;
-  ctx.lineWidth = 10;
-
-  let leadHand = { x: 24, y: torsoTop + 8 };
-  let rearHand = { x: 10, y: torsoTop + 14 };
-
-  if (f.pose === 'guard_face') {
-    leadHand = { x: 22, y: headY - 2 };
-    rearHand = { x: 15, y: headY + 4 };
-  } else if (f.pose === 'guard_body') {
-    leadHand = { x: 20, y: torsoTop + 26 };
-    rearHand = { x: 12, y: torsoTop + 30 };
-  } else if (f.pose === 'punch_face') {
-    leadHand = { x: 76, y: headY - 2 };
-    rearHand = { x: 8, y: headY + 4 };
-  } else if (f.pose === 'punch_body') {
-    leadHand = { x: 74, y: torsoTop + 26 };
-    rearHand = { x: 10, y: headY + 2 };
-  } else if (f.pose === 'duck') {
-    leadHand = { x: 22, y: headY + 4 };
-    rearHand = { x: 12, y: headY + 8 };
-  }
-
-  ctx.beginPath();
-  ctx.moveTo(-6, torsoTop + 10);
-  ctx.lineTo(rearHand.x - 6, rearHand.y + 12);
-  ctx.lineTo(rearHand.x, rearHand.y);
-  ctx.stroke();
-
-  ctx.fillStyle = f.colorGlove;
-  ctx.beginPath();
-  ctx.arc(rearHand.x, rearHand.y, 11, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(8, torsoTop + 10);
-  ctx.lineTo(leadHand.x - 10, leadHand.y + 10);
-  ctx.lineTo(leadHand.x, leadHand.y);
-  ctx.stroke();
-
-  ctx.fillStyle = f.colorGlove;
-  ctx.beginPath();
-  ctx.arc(leadHand.x, leadHand.y, 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#7f1d1d';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  if (f.pose === 'guard_face' || f.pose === 'guard_body') {
-    const shieldY = f.pose === 'guard_face' ? headY : torsoTop + 26;
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(24, shieldY, 22, -Math.PI * 0.4, Math.PI * 0.4);
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-function drawHUD() {
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-  ctx.fillRect(0, 0, canvas.width, 56);
-
-  const barW = 340;
-  const barH = 20;
-  const pBarX = 24;
-
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(pBarX, 18, barW, barH);
-  const pPct = Math.max(0, player.hp / player.maxHp);
-  ctx.fillStyle = pPct > 0.3 ? '#3b82f6' : '#ef4444';
-  ctx.fillRect(pBarX, 18, barW * pPct, barH);
-  ctx.strokeStyle = '#475569';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(pBarX, 18, barW, barH);
-
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(`YOU (${player.hp}/${player.maxHp})`, pBarX + 8, 32);
-
-  for (let i = 0; i < 2; i++) {
-    ctx.fillStyle = i < playerRoundsWon ? '#facc15' : '#334155';
-    ctx.beginPath();
-    ctx.arc(pBarX + barW + 16 + i * 18, 28, 6, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const npcX = canvas.width - 24 - barW;
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(npcX, 18, barW, barH);
-  const nPct = Math.max(0, npc.hp / npc.maxHp);
-  ctx.fillStyle = nPct > 0.3 ? '#ef4444' : '#f97316';
-  ctx.fillRect(npcX + barW * (1 - nPct), 18, barW * nPct, barH);
-  ctx.strokeStyle = '#475569';
-  ctx.strokeRect(npcX, 18, barW, barH);
-
-  ctx.fillStyle = '#f8fafc';
-  ctx.textAlign = 'right';
-  ctx.fillText(`NPC LV.${matchLevel} (${npc.hp}/${npc.maxHp})`, npcX + barW - 8, 32);
-
-  for (let i = 0; i < 2; i++) {
-    ctx.fillStyle = i < npcRoundsWon ? '#facc15' : '#334155';
-    ctx.beginPath();
-    ctx.arc(npcX - 16 - i * 18, 28, 6, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#facc15';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText(`ROUND ${roundNumber}${roundNumber === 3 ? ' (TIEBREAKER)' : ''}`, canvas.width / 2, 18);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 24px monospace';
-  ctx.fillText(Math.ceil(roundTimer).toString().padStart(2, '0'), canvas.width / 2, 44);
-}
-
-function drawEffects() {
-  sparks.forEach((s) => {
-    ctx.fillStyle = s.color;
-    ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
-
-  floatingTexts.forEach((ft) => {
-    ctx.font = 'bold 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = ft.color;
-    ctx.globalAlpha = Math.min(1, ft.life * 1.5);
-    ctx.fillText(ft.text, ft.x, ft.y);
-  });
-  ctx.globalAlpha = 1;
-
-  if (gameState === 'ROUND_BANNER') {
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-    ctx.fillRect(0, canvas.height / 2 - 46, canvas.width, 92);
-    ctx.fillStyle = '#facc15';
-    ctx.font = 'bold 34px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(bannerText, canvas.width / 2, canvas.height / 2 + 12);
-  }
-}
-
-// --- MAIN LOOP ---
-function gameLoop(timestamp) {
-  const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
-  lastTimestamp = timestamp;
-
-  if (gameState === 'ROUND_BANNER') {
-    bannerTimer -= dt;
-    updateEffects(dt);
-    if (bannerTimer <= 0 && (player.hp > 0 && npc.hp > 0 && roundTimer > 0)) {
-      gameState = 'FIGHTING';
-    }
-  } else if (gameState === 'FIGHTING') {
-    roundTimer -= dt;
-    updatePlayer(dt);
-    updateNPC(dt);
-    resolveSpacing();
-    checkHits(player, npc);
-    checkHits(npc, player);
-    updateEffects(dt);
-
-    if (npc.hp <= 0) {
-      concludeRound('player');
-    } else if (player.hp <= 0) {
-      concludeRound('npc');
-    } else if (roundTimer <= 0) {
-      roundTimer = 0;
-      concludeRound(player.hp >= npc.hp ? 'player' : 'npc');
-    }
-  }
-
-  ctx.save();
-  if (screenShake > 0) {
-    const sx = (Math.random() - 0.5) * screenShake;
-    const sy = (Math.random() - 0.5) * screenShake;
-    ctx.translate(sx, sy);
-  }
-
-  drawRing();
-  drawBoxer(npc);
-  drawBoxer(player);
-  drawHUD();
-  drawEffects();
-  ctx.restore();
-
-  requestAnimationFrame(gameLoop);
-}
-
-requestAnimationFrame(gameLoop);
-</script>
-</body>
-</html>
+  ctx
